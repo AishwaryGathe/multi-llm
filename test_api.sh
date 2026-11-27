@@ -18,7 +18,7 @@ if [ -z "$HF_TOKEN" ]; then
   exit 1
 fi
 
-SPACE_URL="https://pawanbhayde-gemma4-api.hf.space"
+SPACE_URL="https://aishwarygathe-gemma4-api.hf.space"
 
 echo "Prompt: $PROMPT"
 echo "Submitting request..."

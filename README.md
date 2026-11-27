@@ -32,6 +32,7 @@ The repository also hosts a Gradio application for Gemma 4 on Hugging Face ZeroG
 - [Configuration and operations](#configuration-and-operations)
 - [Hugging Face Space](#hugging-face-space)
 - [Troubleshooting](#troubleshooting)
+- [Author](#author)
 
 ## Feature coverage
 
@@ -652,7 +653,7 @@ npm --prefix console run build
 
 ## Hugging Face Space
 
-The Space runs as a separate Gradio app and defaults to `google/gemma-4-E2B-it`. The README front matter configures the Space's Gradio version, Python version, and entry point. The console's adapter targets the Space identified in [`provider-config.js`](console/lib/provider-config.js).
+The Space runs as a separate Gradio app and defaults to `google/gemma-4-E2B-it`. The README front matter configures the Space's Gradio version, Python version, and entry point. The console's adapter targets the Space identified in [`provider-config.js`](console/lib/provider-config.js), currently `AishwaryGathe/gemma4-api`. If you deploy the Space under a different Hugging Face account, update `spaceId` there, and the URLs in [`test_api.sh`](test_api.sh) and the examples below, to match.
 
 1. Configure ZeroGPU in the Space settings and add a Space secret called `HF_TOKEN` with access to the model weights.
 2. Deploy [`app.py`](app.py) and [`requirements.txt`](requirements.txt) to the Space. The optional `MODEL_ID` variable selects which model weights to load.
@@ -668,7 +669,7 @@ The Space runs as a separate Gradio app and defaults to `google/gemma-4-E2B-it`.
 To use the Space directly, export a token with Space access as `HF_TOKEN`. Submit a Gradio job and read the SSE result. This example uses `jq` for JSON handling.
 
 ```sh
-space_url=https://pawanbhayde-gemma4-api.hf.space
+space_url=https://aishwarygathe-gemma4-api.hf.space
 event_id=$(curl -fsS "${space_url}/gradio_api/call/generate" \
   -H "Authorization: Bearer ${HF_TOKEN}" \
   -H "Content-Type: application/json" \
@@ -683,7 +684,7 @@ For Python direct Space access, install `gradio_client` and call the named endpo
 import os
 from gradio_client import Client
 
-space = Client("pawanbhayde/gemma4-api", token=os.environ["HF_TOKEN"])
+space = Client("AishwaryGathe/gemma4-api", token=os.environ["HF_TOKEN"])
 print(space.predict("Explain inference in one sentence.", 128, api_name="/generate"))
 ```
 
@@ -703,3 +704,8 @@ The repository also includes [`test_api.sh`](test_api.sh) for a basic direct Spa
 | Chat repeatedly switches away from a model | Check first-text time and timeout reasons. The 6-second threshold applies to workspace chat with fallback, and buffered endpoints produce first text only after completing. |
 | SSE output arrives at once or stops early | Check reverse-proxy buffering and timeouts, confirm native provider streaming is available, and inspect the audit outcome. |
 | A model appears under **Collecting data** | Use the matching traffic tab and wait for enough successful samples within the 24-hour window. |
+| Hugging Face provider check fails with a 404 | Confirm the Space named by `spaceId` in [`provider-config.js`](console/lib/provider-config.js) exists, is running, and is readable by the saved token. |
+
+## Author
+
+Created and maintained by [Aishwary Gathe](https://github.com/AishwaryGathe).

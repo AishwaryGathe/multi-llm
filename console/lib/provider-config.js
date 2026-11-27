@@ -1,4 +1,4 @@
-export const spaceId = "pawanbhayde/gemma4-api";
+export const spaceId = "AishwaryGathe/gemma4-api";
 
 export const providers = {
   gemma: {
