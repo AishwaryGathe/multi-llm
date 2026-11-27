@@ -12,7 +12,7 @@ from .types import (
     Model, ModelList, ToolTurn, UserTurn,
 )
 
-_CONVERSATIONS = "/infero/conversations"
+_CONVERSATIONS = "/multi-llm/conversations"
 
 
 def _segment(identifier: str) -> str:
@@ -38,7 +38,7 @@ def _turn(identifier: str, params: UserTurn | ToolTurn, key: str) -> Request:
 
 
 class Completions:
-    def __init__(self, client: "Infero"):
+    def __init__(self, client: "MultiLLM"):
         self._client = client
 
     @overload
@@ -63,7 +63,7 @@ class Completions:
 
 
 class AsyncCompletions:
-    def __init__(self, client: "AsyncInfero"):
+    def __init__(self, client: "AsyncMultiLLM"):
         self._client = client
 
     @overload
@@ -88,17 +88,17 @@ class AsyncCompletions:
 
 
 class Chat:
-    def __init__(self, client: "Infero"):
+    def __init__(self, client: "MultiLLM"):
         self.completions = Completions(client)
 
 
 class AsyncChat:
-    def __init__(self, client: "AsyncInfero"):
+    def __init__(self, client: "AsyncMultiLLM"):
         self.completions = AsyncCompletions(client)
 
 
 class Models:
-    def __init__(self, client: "Infero"):
+    def __init__(self, client: "MultiLLM"):
         self._client = client
 
     def list(self, *, timeout: float | None = None, max_retries: int | None = None) -> ModelList:
@@ -109,7 +109,7 @@ class Models:
 
 
 class AsyncModels:
-    def __init__(self, client: "AsyncInfero"):
+    def __init__(self, client: "AsyncMultiLLM"):
         self._client = client
 
     async def list(self, *, timeout: float | None = None, max_retries: int | None = None) -> ModelList:
@@ -121,7 +121,7 @@ class AsyncModels:
 
 
 class Conversations:
-    def __init__(self, client: "Infero"):
+    def __init__(self, client: "MultiLLM"):
         self._client = client
 
     def create(self, *, timeout: float | None = None) -> Conversation:
@@ -145,7 +145,7 @@ class Conversations:
 
 
 class AsyncConversations:
-    def __init__(self, client: "AsyncInfero"):
+    def __init__(self, client: "AsyncMultiLLM"):
         self._client = client
 
     async def create(self, *, timeout: float | None = None) -> Conversation:
@@ -170,8 +170,8 @@ class AsyncConversations:
                                                                timeout, max_retries))
 
 
-class Infero:
-    """Synchronous Infero client."""
+class MultiLLM:
+    """Synchronous MultiLLM client."""
 
     def __init__(self, *, base_url: str, api_key: str, timeout: float = 200, max_retries: int = 0,
                  transport: httpx.BaseTransport | None = None):
@@ -181,7 +181,7 @@ class Infero:
         self.models = Models(self)
         self.conversations = Conversations(self)
 
-    def __enter__(self) -> "Infero":
+    def __enter__(self) -> "MultiLLM":
         return self
 
     def __exit__(self, *_exc: object) -> None:
@@ -197,8 +197,8 @@ class Infero:
         return json_response(response)
 
 
-class AsyncInfero:
-    """Asyncio Infero client."""
+class AsyncMultiLLM:
+    """Asyncio MultiLLM client."""
 
     def __init__(self, *, base_url: str, api_key: str, timeout: float = 200, max_retries: int = 0,
                  transport: httpx.AsyncBaseTransport | None = None):
@@ -208,7 +208,7 @@ class AsyncInfero:
         self.models = AsyncModels(self)
         self.conversations = AsyncConversations(self)
 
-    async def __aenter__(self) -> "AsyncInfero":
+    async def __aenter__(self) -> "AsyncMultiLLM":
         return self
 
     async def __aexit__(self, *_exc: object) -> None:

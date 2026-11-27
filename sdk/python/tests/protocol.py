@@ -5,7 +5,7 @@ import unittest
 import httpx
 from openai import AsyncOpenAI, OpenAI
 
-from infero import APIError, AsyncInfero, Infero
+from multi_llm import APIError, AsyncMultiLLM, MultiLLM
 
 CONFIG = {"base_url": os.environ["FIXTURE_URL"], "api_key": os.environ["FIXTURE_TOKEN"]}
 MODEL = "groq:openai/gpt-oss-20b"
@@ -29,7 +29,7 @@ class SyncProtocol(unittest.TestCase):
             self.assertEqual(chunks[1].choices[0].delta.tool_calls[0].index, 0)
 
     def test_installed_client(self):
-        with Infero(**CONFIG) as client:
+        with MultiLLM(**CONFIG) as client:
             listed = client.models.list()["data"][0]
             self.assertEqual(listed["id"], MODEL)
             self.assertEqual(client.models.retrieve(MODEL), listed)
@@ -73,7 +73,7 @@ class SyncProtocol(unittest.TestCase):
             return httpx.Response(429, json={"error": {"message": "Limited", "code": "project_rate_limit",
                                                       "type": "rate_limit_error", "param": "model"}},
                                   headers={"Retry-After": "0", "X-Request-Id": "rate"})
-        with Infero(**CONFIG, max_retries=1, transport=httpx.MockTransport(handle)) as client:
+        with MultiLLM(**CONFIG, max_retries=1, transport=httpx.MockTransport(handle)) as client:
             with self.assertRaises(APIError) as error:
                 client.chat.completions.create(messages=MESSAGES)
             self.assertEqual((error.exception.status, error.exception.code, error.exception.type,
@@ -82,7 +82,7 @@ class SyncProtocol(unittest.TestCase):
             self.assertEqual(client.models.list()["data"], [])
             self.assertEqual(attempts, ["POST", "GET", "GET"])
 
-        with Infero(**CONFIG, max_retries=1, transport=httpx.MockTransport(lambda _: httpx.Response(
+        with MultiLLM(**CONFIG, max_retries=1, transport=httpx.MockTransport(lambda _: httpx.Response(
                 429, headers={"Retry-After": "60", "X-Request-Id": "rate"}))) as client:
             with self.assertRaises(APIError) as error:
                 client.models.list(timeout=0.04)
@@ -100,7 +100,7 @@ class SyncProtocol(unittest.TestCase):
                 self.closed = True
 
         body = Bytes()
-        with Infero(**CONFIG, transport=httpx.MockTransport(lambda _: httpx.Response(
+        with MultiLLM(**CONFIG, transport=httpx.MockTransport(lambda _: httpx.Response(
             200, stream=body, headers={"content-type": "text/event-stream", "x-request-id": "truncated"},
         ))) as client:
             with client.chat.completions.create(messages=MESSAGES, stream=True) as stream:
@@ -121,7 +121,7 @@ class AsyncProtocol(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(chunks[1].choices[0].delta.tool_calls[0].id, "call_color")
 
     async def test_installed_client_and_cancel(self):
-        async with AsyncInfero(**CONFIG) as client:
+        async with AsyncMultiLLM(**CONFIG) as client:
             self.assertEqual((await client.models.list())["data"][0], await client.models.retrieve(MODEL))
             response = await client.chat.completions.create(model=MODEL, messages=MESSAGES)
             self.assertEqual(response["choices"][0]["message"]["content"], "Teal ☀️")
@@ -160,7 +160,7 @@ class AsyncProtocol(unittest.IsolatedAsyncioTestCase):
                 self.closed = True
 
         body = Delayed()
-        async with AsyncInfero(**CONFIG, transport=httpx.MockTransport(lambda _: httpx.Response(
+        async with AsyncMultiLLM(**CONFIG, transport=httpx.MockTransport(lambda _: httpx.Response(
             200, stream=body, headers={"content-type": "text/event-stream", "x-request-id": "slow"},
         ))) as client:
             stream = await client.chat.completions.create(messages=MESSAGES, stream=True, timeout=0.05)

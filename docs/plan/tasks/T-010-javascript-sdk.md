@@ -7,7 +7,7 @@
 
 ## Goal
 
-Official JS SDK and Infero JS SDK pass chat, stream, tool and model fixtures.
+Official JS SDK and Multi-LLM JS SDK pass chat, stream, tool and model fixtures.
 
 ## Context to read first
 
@@ -26,10 +26,10 @@ Ship typed entry points, fetch transport, async SSE iteration and conversation m
 
 ## Acceptance criteria
 
-- [x] `npm --prefix console run test:roadmap -- javascript-sdk` exits 0 against the fixture harness. Official JS SDK and Infero JS SDK pass chat, stream, tool and model fixtures. Infero SDK passes conversation fixtures.
+- [x] `npm --prefix console run test:roadmap -- javascript-sdk` exits 0 against the fixture harness. Official JS SDK and Multi-LLM JS SDK pass chat, stream, tool and model fixtures. Multi-LLM SDK passes conversation fixtures.
 - [x] `npm --prefix console run build` exits 0.
 
-The conformance test installs the packed artifact into a separate consumer, type-checks its public declarations, and exercises the official and Infero clients against the same gateway fixtures. Registry publication awaits the package-name decision.
+The conformance test installs the packed artifact into a separate consumer, type-checks its public declarations, and exercises the official and Multi-LLM clients against the same gateway fixtures. Registry publication awaits the package-name decision.
 
 ## Out of scope
 

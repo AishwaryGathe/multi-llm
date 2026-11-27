@@ -54,7 +54,7 @@ test("semantic cache stays within eligible routes, project budgets and tenant bo
   const { saveProviderCredential } = await import("../../lib/provider-credentials.js");
   const { createConversation } = await import("../../lib/conversations.js");
   const { POST } = await importRoute("v1/chat/completions/route.js");
-  const { POST: turn } = await importRoute("v1/infero/conversations/[id]/turns/route.js");
+  const { POST: turn } = await importRoute("v1/multi-llm/conversations/[id]/turns/route.js");
   const workspace = randomUUID();
   await db.query("INSERT INTO workspaces(id,name) VALUES ($1,'Foreign')", [workspace]);
   await db.query("INSERT INTO inference_settings(workspace_id) VALUES ($1)", [workspace]);
@@ -84,7 +84,7 @@ test("semantic cache stays within eligible routes, project budgets and tenant bo
     const count = upstreamCount;
     const response = await request(owner, text, options, headers);
     assert.equal(response.status, 200);
-    assert.equal(response.headers.get("x-infero-cache"), null);
+    assert.equal(response.headers.get("x-multi-llm-cache"), null);
     assert.equal(upstreamCount, count + 1);
     return response;
   }
@@ -95,7 +95,7 @@ test("semantic cache stays within eligible routes, project budgets and tenant bo
     const count = upstreamCount;
     const hit = await request(first, paraphrase);
     assert.equal(hit.status, 200);
-    assert.equal(hit.headers.get("x-infero-cache"), "HIT");
+    assert.equal(hit.headers.get("x-multi-llm-cache"), "HIT");
     const output = await hit.json();
     assert.equal(output.choices[0].message.content, content);
     assert.deepEqual(output.usage, {
@@ -117,7 +117,7 @@ test("semantic cache stays within eligible routes, project budgets and tenant bo
     await miss(first, prompt, {}, { "Cache-Control": "private" });
     const conversation = await createConversation(db, first.id);
     const count = upstreamCount;
-    const response = await turn(new Request("http://localhost/v1/infero/conversations/" + conversation.id + "/turns", {
+    const response = await turn(new Request("http://localhost/v1/multi-llm/conversations/" + conversation.id + "/turns", {
       method: "POST", headers: { ...header(first.key), "Idempotency-Key": "durable" },
       body: JSON.stringify({ expected_revision: 0, message: { role: "user", content: prompt } }),
     }), { params: Promise.resolve({ id: conversation.id }) });

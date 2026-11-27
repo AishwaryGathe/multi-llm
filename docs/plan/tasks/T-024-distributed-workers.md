@@ -22,7 +22,7 @@ Kill and replace a worker mid-job.
 
 ## Implementation notes
 
-Route opt-in buffered text requests through private PostgreSQL worker claims with heartbeats, deadlines, and fenced results. Use the gateway flag `INFERENCE_QUEUE_ENABLED=1` and the request header `X-Infero-Queue: 1`. Record queue delay separately from worker inference time.
+Route opt-in buffered text requests through private PostgreSQL worker claims with heartbeats, deadlines, and fenced results. Use the gateway flag `INFERENCE_QUEUE_ENABLED=1` and the request header `X-Multi-LLM-Queue: 1`. Record queue delay separately from worker inference time.
 
 ## Acceptance criteria
 

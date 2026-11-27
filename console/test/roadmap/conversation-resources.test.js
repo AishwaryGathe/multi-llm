@@ -12,8 +12,8 @@ test("project-scoped conversation resources", { timeout: 180_000 }, async (t) =>
   const { pool } = await import("../../lib/db.js");
   closeWithDatabase(pool);
   const { createKey } = await import("../../lib/api-keys.js");
-  const { GET, DELETE } = await importRoute("v1/infero/conversations/[id]/route.js");
-  const { GET: list } = await importRoute("v1/infero/conversations/[id]/messages/route.js");
+  const { GET, DELETE } = await importRoute("v1/multi-llm/conversations/[id]/route.js");
+  const { GET: list } = await importRoute("v1/multi-llm/conversations/[id]/messages/route.js");
 
   async function project(name) {
     const { rows: [row] } = await db.query("INSERT INTO projects(name) VALUES ($1) RETURNING id", [name]);
@@ -35,7 +35,7 @@ test("project-scoped conversation resources", { timeout: 180_000 }, async (t) =>
   await db.query("UPDATE conversations SET revision=3 WHERE id=$1", [id]);
 
   function call(handler, target = id, key = owner.key, suffix = "", method = "GET") {
-    return handler(new Request("http://localhost/v1/infero/conversations/" + target + suffix, {
+    return handler(new Request("http://localhost/v1/multi-llm/conversations/" + target + suffix, {
       method,
       headers: key ? { Authorization: "Bearer " + key } : {},
     }), { params: Promise.resolve({ id: target }) });

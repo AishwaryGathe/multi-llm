@@ -139,7 +139,7 @@ test("MCP discovery and calls obey workspace approval and egress policy", { time
     const { createKey } = await import("../../lib/api-keys.js");
     const { saveProviderCredential } = await import("../../lib/provider-credentials.js");
     const { workAgentRun } = await import("../../lib/agent-runs.js");
-    const { POST } = await importRoute("v1/infero/runs/route.js");
+    const { POST } = await importRoute("v1/multi-llm/runs/route.js");
     await saveProviderCredential(db, defaultWorkspaceId, "groq", { key: "model-fixture" });
     const { rows: [project] } = await db.query(
       "INSERT INTO projects(name,routing_models) VALUES ('mcp',$1) RETURNING id",
@@ -147,7 +147,7 @@ test("MCP discovery and calls obey workspace approval and egress policy", { time
     );
     const key = await createKey(db, project.id, 1);
     function create(tool) {
-      return POST(new Request("http://localhost/v1/infero/runs", {
+      return POST(new Request("http://localhost/v1/multi-llm/runs", {
         method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "Idempotency-Key": tool },
         body: JSON.stringify({ prompt: "Look up Fixture.", tools: [tool], tool_timeout_ms: 5000 }),
       }));

@@ -79,7 +79,7 @@ test("project-scoped model discovery", { timeout: 180_000 }, async (t) => {
 
   await t.test("lists stable, deduplicated qualified IDs and retrieves the same object", async () => {
     const models = await listed(keyA);
-    assert.deepEqual(models.map(({ infero, ...model }) => model), [
+    assert.deepEqual(models.map(({ multi_llm, ...model }) => model), [
       { id: groqId, object: "model", created: 0, owned_by: groq.provider },
       { id: gemmaId, object: "model", created: 0, owned_by: gemma.provider },
     ]);

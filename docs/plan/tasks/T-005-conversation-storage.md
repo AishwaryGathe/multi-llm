@@ -17,7 +17,7 @@ Fresh and upgraded databases accept creates.
 
 ## Files
 
-- Create `console/db/15-conversations.sql`, `console/lib/conversations.js`, `console/app/v1/infero/conversations/route.js`, `console/test/roadmap/conversation-storage.test.js`.
+- Create `console/db/15-conversations.sql`, `console/lib/conversations.js`, `console/app/v1/multi-llm/conversations/route.js`, `console/test/roadmap/conversation-storage.test.js`.
 - Modify `console/compose.yaml`, `console/proxy.js`.
 
 ## Implementation notes

@@ -11,9 +11,9 @@ pinned: false
 suggested_hardware: zero-a10g
 ---
 
-# Infero
+# Multi-LLM
 
-Infero is a small AI inference gateway you host yourself. Your apps talk to one API, and Infero checks the key, enforces limits, picks a model that's allowed to answer, and logs what happened. There's an admin console for providers, keys, routing, usage and speed.
+Multi-LLM is a small AI inference gateway you host yourself. Your apps talk to one API, and Multi-LLM checks the key, enforces limits, picks a model that's allowed to answer, and logs what happened. There's an admin console for providers, keys, routing, usage and speed.
 
 This repo also holds a Gradio app that serves Gemma 4 on Hugging Face ZeroGPU. The gateway lives in [`console/`](console/) and can use that Space as one of its upstream providers.
 
@@ -34,7 +34,7 @@ This repo also holds a Gradio app that serves Gemma 4 on Hugging Face ZeroGPU. T
 
 ## What it does
 
-Everything on the [roadmap](docs/plan/PROGRESS.md) is built (24 tasks). The API follows OpenAI's Chat Completions and Models endpoints. Conversations and agent runs are Infero's own endpoints, since OpenAI has no equivalent.
+Everything on the [roadmap](docs/plan/PROGRESS.md) is built (24 tasks). The API follows OpenAI's Chat Completions and Models endpoints. Conversations and agent runs are Multi-LLM's own endpoints, since OpenAI has no equivalent.
 
 - **OpenAI-style chat API**: buffered and SSE responses, usage counts, OpenAI-shaped errors. Groq models allow up to 65,536 output tokens.
 - **Multi-turn chat**: send the history yourself, or use [stored conversations](#conversations).
@@ -159,9 +159,9 @@ In the product's **Project routing** panel:
 | Concurrent requests | 1 | Max in-flight requests. The Gemma Space also has its own one-at-a-time lock. |
 | Monthly token budget | Unlimited | Leave blank for no limit. Resets at the start of each UTC month. |
 
-With a budget set, Infero reserves estimated input tokens plus the requested output before calling the provider. Completed requests count their recorded usage, and failed ones release the reservation. Admissions are serialized per product with a PostgreSQL row lock. If a process dies mid-request, its reservation clears after four minutes.
+With a budget set, Multi-LLM reserves estimated input tokens plus the requested output before calling the provider. Completed requests count their recorded usage, and failed ones release the reservation. Admissions are serialized per product with a PostgreSQL row lock. If a process dies mid-request, its reservation clears after four minutes.
 
-If an upstream reports more tokens than were reserved, the month can end slightly over budget. Your provider's bill can also include attempts that never produced a result, since the console only tracks what Infero recorded.
+If an upstream reports more tokens than were reserved, the month can end slightly over budget. Your provider's bill can also include attempts that never produced a result, since the console only tracks what Multi-LLM recorded.
 
 ### Keys
 
@@ -175,7 +175,7 @@ If an upstream reports more tokens than were reserved, the month can end slightl
 
 ### How a request is routed
 
-1. Infero logs the request, validates the caller and input, and checks limits for product requests.
+1. Multi-LLM logs the request, validates the caller and input, and checks limits for product requests.
 2. It builds a route from the product policy, the workspace settings, or the explicit chat choice. With fallback on, the primary provider goes first, then the others in workspace order. Providers with no key, disabled, or on cooldown are skipped.
 3. With speed priority on, models are promoted using the [fastest models](#fastest-models) ranking. Nothing is dropped, and a promoted model isn't retried within the same route.
 4. It tries the first eligible model. Quota errors, rate limits and recognized availability errors can move on to the next one. Auth errors, client errors and unclear provider failures end the request.
@@ -202,7 +202,7 @@ The report keeps splits and task classes apart and shows sample count, passes, c
 
 For a custom project policy with speed priority off, enter a saved eval run ID in **Project routing** and pick **Instruction following** or **Tool selection**. It applies to buffered requests with automatic model selection and a matching task. Explicit models and streams follow the saved order.
 
-Infero compares the first eligible deployment with the best-scoring eligible alternative from the train split. Both need at least 30 train and 30 holdout samples per task class, from a run under 30 days old. To be promoted, the alternative needs a higher holdout pass rate, p90 latency at or below the baseline, and a completion rate at or above the baseline and 90%. If any of that is missing or fails, the saved order stands.
+Multi-LLM compares the first eligible deployment with the best-scoring eligible alternative from the train split. Both need at least 30 train and 30 holdout samples per task class, from a run under 30 days old. To be promoted, the alternative needs a higher holdout pass rate, p90 latency at or below the baseline, and a completion rate at or above the baseline and 90%. If any of that is missing or fails, the saved order stands.
 
 To preview a promotion for an ordered list of deployment IDs:
 
@@ -239,11 +239,11 @@ The [JavaScript](sdk/javascript/README.md) and [Python](sdk/python/README.md) SD
 
 ### First request
 
-Set `INFERO_API_KEY` to the full key from the product's **API keys** panel, then:
+Set `MULTI_LLM_API_KEY` to the full key from the product's **API keys** panel, then:
 
 ```sh
 curl -sS -i http://localhost:3000/v1/chat/completions \
-  -H "Authorization: Bearer ${INFERO_API_KEY}" \
+  -H "Authorization: Bearer ${MULTI_LLM_API_KEY}" \
   -H "Content-Type: application/json" \
   --data '{"model":"auto","messages":[{"role":"user","content":"Name three ways to reduce API latency."}],"max_tokens":128}'
 ```
@@ -258,7 +258,7 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:3000/v1",
-    api_key=os.environ["INFERO_API_KEY"],
+    api_key=os.environ["MULTI_LLM_API_KEY"],
 )
 result = client.chat.completions.create(
     model="auto",
@@ -276,12 +276,12 @@ Pass the returned `id` as `model`. When calling over plain HTTP, URL-encode the 
 
 ```sh
 curl -sS http://localhost:3000/v1/models \
-  -H "Authorization: Bearer ${INFERO_API_KEY}"
+  -H "Authorization: Bearer ${MULTI_LLM_API_KEY}"
 curl -sS 'http://localhost:3000/v1/models/groq%3Aopenai%2Fgpt-oss-20b' \
-  -H "Authorization: Bearer ${INFERO_API_KEY}"
+  -H "Authorization: Bearer ${MULTI_LLM_API_KEY}"
 ```
 
-A model object has `id`, `object`, `created` (0 if unknown) and `owned_by` (the provider ID). An Infero extension adds the capability catalog version and verified capabilities, and a null capability record means only legacy assumptions apply. An ID outside the product's policy gets 404, and a missing, invalid, expired or revoked key gets 401.
+A model object has `id`, `object`, `created` (0 if unknown) and `owned_by` (the provider ID). A Multi-LLM extension adds the capability catalog version and verified capabilities, and a null capability record means only legacy assumptions apply. An ID outside the product's policy gets 404, and a missing, invalid, expired or revoked key gets 401.
 
 ### Request contract
 
@@ -325,7 +325,7 @@ Limits: four images, 1 MiB of decoded image data in total, four million pixels i
 
 ### Structured JSON
 
-Groq GPT-OSS 20B and 120B support `response_format: { "type": "json_object" }`. Mention JSON in your instructions when you use it. For schema validation use `{ "type": "json_schema", "json_schema": { "name": "...", "schema": {...}, "strict": true } }`, and Infero validates the output before returning it in `choices[0].message.content`. JSON formats need a buffered request with no tools, and an explicit `{ "type": "text" }` keeps the default.
+Groq GPT-OSS 20B and 120B support `response_format: { "type": "json_object" }`. Mention JSON in your instructions when you use it. For schema validation use `{ "type": "json_schema", "json_schema": { "name": "...", "schema": {...}, "strict": true } }`, and Multi-LLM validates the output before returning it in `choices[0].message.content`. JSON formats need a buffered request with no tools, and an explicit `{ "type": "text" }` keeps the default.
 
 The schema root must be an object. Supported: object properties, required fields, boolean `additionalProperties`, arrays with `items`, scalar types and enums, and nested `anyOf`. Strict mode needs every property listed and `additionalProperties: false` on each object. A schema can be up to 16 KiB, eight levels deep and 128 nodes. References and other keywords are rejected before dispatch.
 
@@ -341,19 +341,19 @@ The legacy `functions` and `function_call` fields map to single function calls i
 
 ### Conversations
 
-`POST /v1/infero/conversations` with a product key and an empty body (or `{}`) returns HTTP 201 with the conversation `id`, `revision` (starting at 0), and `created_at`, `updated_at` and `expires_at`. Conversations start empty and expire 30 days after creation. Use the same product key for all of these routes.
+`POST /v1/multi-llm/conversations` with a product key and an empty body (or `{}`) returns HTTP 201 with the conversation `id`, `revision` (starting at 0), and `created_at`, `updated_at` and `expires_at`. Conversations start empty and expire 30 days after creation. Use the same product key for all of these routes.
 
 | Method | Path | Result |
 | --- | --- | --- |
-| GET | `/v1/infero/conversations/{id}` | Metadata, including the current revision. |
-| GET | `/v1/infero/conversations/{id}/messages` | Messages in order, with `position`, `message` and `created_at`. |
-| DELETE | `/v1/infero/conversations/{id}` | HTTP 204. Also deletes messages and turn records. |
+| GET | `/v1/multi-llm/conversations/{id}` | Metadata, including the current revision. |
+| GET | `/v1/multi-llm/conversations/{id}/messages` | Messages in order, with `position`, `message` and `created_at`. |
+| DELETE | `/v1/multi-llm/conversations/{id}` | HTTP 204. Also deletes messages and turn records. |
 
 The messages route takes `limit` from 1 to 100 (default 50). When `has_more` is true, pass `next_cursor` as `after` on the next call. Positions and cursors are decimal strings so PostgreSQL bigints don't lose precision. Missing, expired or other projects' conversations get 404.
 
 #### Submitting a turn
 
-`POST /v1/infero/conversations/{id}/turns` needs a product key and an `Idempotency-Key` header. The body has `expected_revision` and either one `user` message in `message` or tool messages in `tool_results`. Optional fields are `model`, the output allowance, `tools`, `tool_choice` and `parallel_tool_calls`.
+`POST /v1/multi-llm/conversations/{id}/turns` needs a product key and an `Idempotency-Key` header. The body has `expected_revision` and either one `user` message in `message` or tool messages in `tool_results`. Optional fields are `model`, the output allowance, `tools`, `tool_choice` and `parallel_tool_calls`.
 
 ```json
 {
@@ -363,7 +363,7 @@ The messages route takes `limit` from 1 to 100 (default 50). When `has_more` is 
 }
 ```
 
-A successful response has `conversation_id`, the new `revision`, and the Chat Completions object in `completion`. Infero sends the stored history along with your new input and commits both the input and the reply together. If the assistant asks for tools, send one result per pending call ID in the next turn. Use a model that supports ordered history for follow-ups. Each good turn resets the 30-day expiry.
+A successful response has `conversation_id`, the new `revision`, and the Chat Completions object in `completion`. Multi-LLM sends the stored history along with your new input and commits both the input and the reply together. If the assistant asks for tools, send one result per pending call ID in the next turn. Use a model that supports ordered history for follow-ups. Each good turn resets the 30-day expiry.
 
 To retry, reuse the same key and revision, which replays a committed result or retries a failed attempt. For a new turn, use a new key and the latest revision. Conflicting payloads, stale revisions and competing in-progress turns return HTTP 409. Turns are never streamed.
 
@@ -371,7 +371,7 @@ Expired records are inaccessible right away but stay in the database until purge
 
 ### Agent runs
 
-`POST /v1/infero/runs` needs a product key and an `Idempotency-Key`, and returns HTTP 202 with the run ID. The same key and input returns the same ID, and changing the input under that key gives 409.
+`POST /v1/multi-llm/runs` needs a product key and an `Idempotency-Key`, and returns HTTP 202 with the run ID. The same key and input returns the same ID, and changing the input under that key gives 409.
 
 ```json
 {
@@ -390,15 +390,15 @@ From `console/`, run one queued job with `node --env-file=.env scripts/agent-wor
 
 | Method | Path | Result |
 | --- | --- | --- |
-| GET | `/v1/infero/runs/{id}` | State, deadlines, model step count, reserved tokens, and any result or error code. |
-| GET | `/v1/infero/runs/{id}/events?after=0&limit=50` | Ordered events and a cursor for the next page. |
-| POST | `/v1/infero/runs/{id}/cancel` | The resulting status. Repeating it returns the same terminal state. |
+| GET | `/v1/multi-llm/runs/{id}` | State, deadlines, model step count, reserved tokens, and any result or error code. |
+| GET | `/v1/multi-llm/runs/{id}/events?after=0&limit=50` | Ordered events and a cursor for the next page. |
+| POST | `/v1/multi-llm/runs/{id}/cancel` | The resulting status. Repeating it returns the same terminal state. |
 
 Use a key from the same project. Event sequence numbers and `next_cursor` are decimal strings. When polling, keep passing `next_cursor` as `after` even if `has_more` is false. Missing runs and other projects' runs return 404. Cancelling blocks late worker writes immediately, and a worker with a request in flight aborts it at its next lease heartbeat.
 
 ### Read-only MCP tools
 
-An operator can register a Streamable HTTP MCP server for a workspace. Set `MCP_ALLOWED_HOSTS` (comma-separated exact hostnames) on the worker and the configuration environment, and use a scoped, read-only bearer credential. Infero exposes tools using the names and schemas the operator approved and uses the server's tool list to confirm they exist. A server's own annotations never approve a tool.
+An operator can register a Streamable HTTP MCP server for a workspace. Set `MCP_ALLOWED_HOSTS` (comma-separated exact hostnames) on the worker and the configuration environment, and use a scoped, read-only bearer credential. Multi-LLM exposes tools using the names and schemas the operator approved and uses the server's tool list to confirm they exist. A server's own annotations never approve a tool.
 
 ```json
 {
@@ -422,13 +422,13 @@ An operator can register a Streamable HTTP MCP server for a workspace. Set `MCP_
 
 Pass the token as `MCP_CONNECTION_TOKEN` and run `node --env-file=.env scripts/configure-mcp.mjs <workspace-id> <config.json>` from `console/`. The token is encrypted for that workspace and connection. Add `mcp_docs__lookup` to a run's `tools` list to enable this example, and set a tool timeout long enough to cover initialization, discovery and the call.
 
-Infero speaks MCP `2025-06-18` over HTTPS with JSON or SSE responses. It rejects redirects and private or reserved IPv4 destinations, pins the permitted DNS address for the connection, and accepts bounded text results. Ambiguous calls fail the run and aren't replayed. ([MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports))
+Multi-LLM speaks MCP `2025-06-18` over HTTPS with JSON or SSE responses. It rejects redirects and private or reserved IPv4 destinations, pins the permitted DNS address for the connection, and accepts bounded text results. Ambiguous calls fail the run and aren't replayed. ([MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports))
 
 ### Semantic cache
 
-Turn on **Semantic cache** in a product's settings. Infero can then reuse successful buffered text responses for a single user message, with optional system or developer instructions. It recognizes common polite prefixes on a small set of task verbs, then compares the task text and lexical similarity. Any change to the task arguments, instructions, output allowance, deployment or routing config is a miss.
+Turn on **Semantic cache** in a product's settings. Multi-LLM can then reuse successful buffered text responses for a single user message, with optional system or developer instructions. It recognizes common polite prefixes on a small set of task verbs, then compares the task text and lexical similarity. Any change to the task arguments, instructions, output allowance, deployment or routing config is a miss.
 
-Send `Cache-Control: no-store` or `private` to skip cache reads and writes. Streams, tools, JSON formats, conversation turns and agent runs always bypass it. A hit still goes through project admission and returns `X-Infero-Cache: HIT`, `usage.cache_hit: true` and zero upstream tokens.
+Send `Cache-Control: no-store` or `private` to skip cache reads and writes. Streams, tools, JSON formats, conversation turns and agent runs always bypass it. A hit still goes through project admission and returns `X-Multi-LLM-Cache: HIT`, `usage.cache_hit: true` and zero upstream tokens.
 
 Entries last 15 minutes. **Clear cached responses** on the product page deletes its entries, and `node --env-file=.env scripts/purge-semantic-cache.mjs` (from `console/`) removes up to 500 expired rows across projects.
 
@@ -446,7 +446,7 @@ Use `curl -N` to see events as they arrive:
 
 ```sh
 curl -sS -N -i http://localhost:3000/v1/chat/completions \
-  -H "Authorization: Bearer ${INFERO_API_KEY}" \
+  -H "Authorization: Bearer ${MULTI_LLM_API_KEY}" \
   -H "Content-Type: application/json" \
   --data '{"stream":true,"messages":[{"role":"user","content":"Explain rate limits in two sentences."}]}'
 ```
@@ -491,7 +491,7 @@ Apply migration 24 and set `INFERENCE_QUEUE_ENABLED=1` on the gateway. On each w
 node --env-file=.env scripts/inference-worker.mjs --watch
 ```
 
-To queue a buffered text request, send `X-Infero-Queue: 1` on `POST /v1/chat/completions`. The call still waits for the normal completion response. Streams, image requests and anything with `Cache-Control: private` or `no-store` can't be queued. The queue keeps the normalized request only while the job is active, clears it when the job finishes, and clears the result once delivered. Workers delete finished rows after an hour, and provider credentials are loaded in the worker for that job's workspace.
+To queue a buffered text request, send `X-Multi-LLM-Queue: 1` on `POST /v1/chat/completions`. The call still waits for the normal completion response. Streams, image requests and anything with `Cache-Control: private` or `no-store` can't be queued. The queue keeps the normalized request only while the job is active, clears it when the job finishes, and clears the result once delivered. Workers delete finished rows after an hour, and provider credentials are loaded in the worker for that job's workspace.
 
 The 180-second budget covers queueing and recovery. Workers renew a 10-second lease while inference runs. An interrupted job can be reclaimed up to three claims in total, so an upstream request can run more than once. A client disconnect cancels outstanding work. The `inference_queue_metrics` view shows queue depth and oldest queued age per workspace and project when there's backlog to claim, and call records track initial queue delay and the final worker attempt separately from end-to-end time.
 
@@ -507,7 +507,7 @@ The 180-second budget covers queueing and recovery. Workers renew a 10-second le
 | Fastest models | Median and p90 latency, attempts, completion rate and last attempt by traffic type. The [ranking rules](#fastest-models) decide who qualifies. |
 | Overview and product usage | Lifetime totals and seven days of activity. The overview adds provider traffic, and product limits show successful usage this UTC month. |
 
-Token counts are what the provider reports when available (including Gemma's metered endpoint, if enabled). Otherwise Infero estimates about one token per four Unicode code points of input and output, and flags the numbers as estimated. If the server stops mid-request, the audit entry can stay unfinished.
+Token counts are what the provider reports when available (including Gemma's metered endpoint, if enabled). Otherwise Multi-LLM estimates about one token per four Unicode code points of input and output, and flags the numbers as estimated. If the server stops mid-request, the audit entry can stay unfinished.
 
 ## Architecture
 
@@ -620,7 +620,7 @@ It reads the encrypted NVIDIA credential from PostgreSQL and matches NVIDIA Buil
 - Local backup, from `console/`:
 
   ```sh
-  docker compose exec -T db pg_dump -U gemma -d gemma --format=custom > infero.dump
+  docker compose exec -T db pg_dump -U gemma -d gemma --format=custom > multi-llm.dump
   ```
 
 - `docker compose stop` stops the database but keeps the volume. Bring it back with `docker compose up -d --wait`.
@@ -648,7 +648,7 @@ The Space is a separate Gradio app that loads `google/gemma-4-E2B-it` by default
 | --- | --- |
 | `/generate` | The response text. |
 | `/generate_metered` | The response text plus input and output token counts. |
-| `/generate_stream` | Progress events with cumulative text, then the final text and token counts. Infero turns the cumulative text into incremental chunks. |
+| `/generate_stream` | Progress events with cumulative text, then the final text and token counts. Multi-LLM turns the cumulative text into incremental chunks. |
 
 To call the Space directly, export a token with access to it as `HF_TOKEN`, submit a Gradio job and read the SSE result (this uses `jq`):
 

@@ -1,20 +1,20 @@
-# Infero JavaScript SDK
+# Multi-LLM JavaScript SDK
 
-An ESM client for Node.js 22+ with TypeScript declarations and no runtime dependencies. This preview builds an installable tarball under the provisional name `@infero/sdk`.
+An ESM client for Node.js 22+ with TypeScript declarations and no runtime dependencies. This preview builds an installable tarball under the provisional name `@multi-llm/sdk`.
 
 ```sh
 npm --prefix sdk/javascript ci
 (cd sdk/javascript && npm pack)
 # From your application directory
-npm install /path/to/sdk/javascript/infero-sdk-0.1.0.tgz
+npm install /path/to/sdk/javascript/multi-llm-sdk-0.1.0.tgz
 ```
 
 ```ts
-import Infero from "@infero/sdk";
+import MultiLLM from "@multi-llm/sdk";
 
-const client = new Infero({
+const client = new MultiLLM({
   baseURL: "http://localhost:3000/v1",
-  apiKey: process.env.INFERO_API_KEY!,
+  apiKey: process.env.MULTI_LLM_API_KEY!,
 });
 
 const { data: models } = await client.models.list();

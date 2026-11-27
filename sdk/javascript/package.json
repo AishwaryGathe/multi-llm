@@ -1,7 +1,7 @@
 {
-  "name": "@infero/sdk",
+  "name": "@multi-llm/sdk",
   "version": "0.1.0",
-  "description": "JavaScript and TypeScript client for the Infero API",
+  "description": "JavaScript and TypeScript client for the Multi-LLM API",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",

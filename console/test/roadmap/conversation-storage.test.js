@@ -82,7 +82,7 @@ test("upgrading from migration 14 preserves keys and enables conversation creati
   const { pool } = await import("../../lib/db.js");
   closeWithDatabase(pool);
   const { createKey } = await import("../../lib/api-keys.js");
-  const { POST } = await importRoute("v1/infero/conversations/route.js");
+  const { POST } = await importRoute("v1/multi-llm/conversations/route.js");
   const otherToken = await createKey(db, otherProjectId, 1);
   const revokedToken = await createKey(db, otherProjectId, 1);
   const expiredToken = await createKey(db, otherProjectId, -1);
@@ -92,7 +92,7 @@ test("upgrading from migration 14 preserves keys and enables conversation creati
   function create(token, body, type = "application/json") {
     const headers = token ? { Authorization: "Bearer " + token } : {};
     if (body !== undefined && type) headers["Content-Type"] = type;
-    return POST(new Request("http://localhost/v1/infero/conversations", {
+    return POST(new Request("http://localhost/v1/multi-llm/conversations", {
       method: "POST", headers, body, duplex: "half",
     }));
   }

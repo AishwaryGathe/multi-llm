@@ -60,7 +60,7 @@ aside {
   letter-spacing: -1px;
   margin-bottom: 37px;
 }
-.infero-mark {
+.multi-llm-mark {
   display: block;
   flex: none;
 }
@@ -428,7 +428,7 @@ input {
   text-align: center;
   gap: 20px;
 }
-.chat-welcome > .infero-mark { margin: 0 auto 14px; }
+.chat-welcome > .multi-llm-mark { margin: 0 auto 14px; }
 .suggestions {
   justify-content: center;
   flex-wrap: wrap;

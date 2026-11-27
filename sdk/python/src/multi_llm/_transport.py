@@ -10,7 +10,7 @@ import httpx
 
 
 class APIError(Exception):
-    """HTTP, transport, or streaming failure returned by the Infero client."""
+    """HTTP, transport, or streaming failure returned by the MultiLLM client."""
 
     def __init__(self, message: str, *, response: httpx.Response | None = None,
                  code: str | None = None, type: str | None = None,

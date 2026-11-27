@@ -38,7 +38,7 @@ test("inline vision input preserves order, enforces limits and protects media", 
   const { createConversation } = await import("../../lib/conversations.js");
   const { defaultWorkspaceId } = await import("../../lib/workspaces.js");
   const { POST } = await importRoute("v1/chat/completions/route.js");
-  const { POST: turn } = await importRoute("v1/infero/conversations/[id]/turns/route.js");
+  const { POST: turn } = await importRoute("v1/multi-llm/conversations/[id]/turns/route.js");
   for (const id of ["gemini", "groq"]) await saveProviderCredential(db, defaultWorkspaceId, id, { key: "fixture" });
   const { rows: [project] } = await db.query(
     "INSERT INTO projects(name,routing_models,requests_per_minute,semantic_cache_enabled) VALUES('vision',$1,30,true) RETURNING id",
@@ -107,7 +107,7 @@ test("inline vision input preserves order, enforces limits and protects media", 
   await t.test("rejects stored media and redacts provider errors", async () => {
     const before = calls.mock.callCount();
     const conversation = await createConversation(db, project.id);
-    const incoming = new Request("http://localhost/v1/infero/conversations/" + conversation.id + "/turns", {
+    const incoming = new Request("http://localhost/v1/multi-llm/conversations/" + conversation.id + "/turns", {
       method: "POST", headers: { ...headers, "Idempotency-Key": "vision" },
       body: JSON.stringify({ expected_revision: 0, message }),
     });

@@ -17,7 +17,7 @@ Two keys from different projects cannot cross-read or delete.
 
 ## Files
 
-- Create `console/app/v1/infero/conversations/[id]/route.js`, `console/app/v1/infero/conversations/[id]/messages/route.js`, `console/test/roadmap/conversation-resources.test.js`.
+- Create `console/app/v1/multi-llm/conversations/[id]/route.js`, `console/app/v1/multi-llm/conversations/[id]/messages/route.js`, `console/test/roadmap/conversation-resources.test.js`.
 - Modify `console/lib/conversations.js`.
 
 ## Implementation notes

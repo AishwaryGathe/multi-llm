@@ -18,7 +18,7 @@ export function POST(request) {
       const allowCache = !request.headers.get("cache-control")?.split(",").some((value) =>
         ["no-store", "private"].includes(value.trim().toLowerCase()));
       const queued = process.env.INFERENCE_QUEUE_ENABLED === "1" &&
-        request.headers.get("x-infero-queue") === "1";
+        request.headers.get("x-multi-llm-queue") === "1";
       if (queued && (chat.stream || chat.data[2].imageCount || !allowCache))
         rejectCall(400, "Queued inference requires buffered text without private or no-store cache control");
       return { ...chat, projectId: key.project_id, workspaceId: key.workspace_id, allowCache, queued };
@@ -29,5 +29,5 @@ export function POST(request) {
 }
 
 function completionResponse(outcome) {
-  return Response.json(completionBody(outcome), { headers: { "X-Request-Id": outcome.id, ...(outcome.result.cacheHit && { "X-Infero-Cache": "HIT" }) } });
+  return Response.json(completionBody(outcome), { headers: { "X-Request-Id": outcome.id, ...(outcome.result.cacheHit && { "X-Multi-LLM-Cache": "HIT" }) } });
 }

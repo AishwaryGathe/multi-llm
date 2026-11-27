@@ -51,7 +51,7 @@ test("private distributed inference through the public completions route", { tim
   const key = await createKey(db, project.id, 1);
   const send = ({ signal, body, queued = true, headers } = {}) => POST(new Request("http://localhost/v1/chat/completions", {
     method: "POST", signal, headers: { Authorization: "Bearer " + key, "Content-Type": "application/json",
-      ...(queued && { "X-Infero-Queue": "1" }), ...headers },
+      ...(queued && { "X-Multi-LLM-Queue": "1" }), ...headers },
     body: JSON.stringify({ model, messages: [{ role: "user", content: "hello" }], ...body }),
   }));
 

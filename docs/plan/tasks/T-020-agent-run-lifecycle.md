@@ -13,11 +13,11 @@ Cancel racing a worker produces one terminal state.
 
 - `docs/plan/02-CONTRACTS.md` § Workspaces and execution
 - `console/lib/agent-runs.js`
-- `console/app/v1/infero/runs/route.js`
+- `console/app/v1/multi-llm/runs/route.js`
 
 ## Files
 
-- Create `console/app/v1/infero/runs/[id]/route.js`, `console/app/v1/infero/runs/[id]/events/route.js`, `console/app/v1/infero/runs/[id]/cancel/route.js`, `console/test/roadmap/agent-run-lifecycle.test.js`.
+- Create `console/app/v1/multi-llm/runs/[id]/route.js`, `console/app/v1/multi-llm/runs/[id]/events/route.js`, `console/app/v1/multi-llm/runs/[id]/cancel/route.js`, `console/test/roadmap/agent-run-lifecycle.test.js`.
 - Modify `console/lib/agent-runs.js`.
 
 ## Implementation notes

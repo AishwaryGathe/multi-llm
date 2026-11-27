@@ -20,7 +20,7 @@ function command(executable, args, cwd) {
 }
 
 async function installedSDK(t) {
-  const folder = await mkdtemp(join(tmpdir(), "infero-js-sdk-"));
+  const folder = await mkdtemp(join(tmpdir(), "multi-llm-js-sdk-"));
   t.after(() => rm(folder, { recursive: true, force: true }));
   const source = fileURLToPath(new URL("../../../sdk/javascript/", import.meta.url));
   const build = join(folder, "build");
@@ -34,10 +34,10 @@ async function installedSDK(t) {
   await writeFile(join(consumer, "package.json"), '{"private":true,"type":"module"}');
   command("npm", ["install", "--no-audit", "--no-fund", "--ignore-scripts", join(build, filename)], consumer);
   const entry = join(consumer, "index.mjs");
-  await writeFile(entry, 'export { default, APIError } from "@infero/sdk";');
+  await writeFile(entry, 'export { default, APIError } from "@multi-llm/sdk";');
   await writeFile(join(consumer, "consumer.ts"), `
-    import Infero, { type ChatCompletionChunk } from "@infero/sdk";
-    const client = new Infero({ baseURL: "http://localhost/v1", apiKey: "key" });
+    import MultiLLM, { type ChatCompletionChunk } from "@multi-llm/sdk";
+    const client = new MultiLLM({ baseURL: "http://localhost/v1", apiKey: "key" });
     const messages = [{ role: "user", content: "hello" }] as const;
     const complete = await client.chat.completions.create({ messages, response_format: { type: "json_object" } });
     complete.choices[0].message.content;
@@ -77,7 +77,7 @@ function reply(body, response) {
 }
 
 test("installed JavaScript SDK and official client conformance", { timeout: 180_000 }, async (t) => {
-  const { default: Infero, APIError } = await installedSDK(t);
+  const { default: MultiLLM, APIError } = await installedSDK(t);
   const { db, url, closeWithDatabase } = await disposableDatabase(t);
   const stub = await stubProvider(t, reply);
   const nativeFetch = globalThis.fetch;
@@ -96,10 +96,10 @@ test("installed JavaScript SDK and official client conformance", { timeout: 180_
   const { POST: chat } = await importRoute("v1/chat/completions/route.js");
   const { GET: models } = await importRoute("v1/models/route.js");
   const { GET: retrieve } = await importRoute("v1/models/[...id]/route.js");
-  const { POST: create } = await importRoute("v1/infero/conversations/route.js");
-  const { GET: get, DELETE: remove } = await importRoute("v1/infero/conversations/[id]/route.js");
-  const { GET: list } = await importRoute("v1/infero/conversations/[id]/messages/route.js");
-  const { POST: turn } = await importRoute("v1/infero/conversations/[id]/turns/route.js");
+  const { POST: create } = await importRoute("v1/multi-llm/conversations/route.js");
+  const { GET: get, DELETE: remove } = await importRoute("v1/multi-llm/conversations/[id]/route.js");
+  const { GET: list } = await importRoute("v1/multi-llm/conversations/[id]/messages/route.js");
+  const { POST: turn } = await importRoute("v1/multi-llm/conversations/[id]/turns/route.js");
   await db.query("INSERT INTO provider_credentials(provider,encrypted_key) VALUES ('groq',$1)",
     [encryptProviderKey("groq", "fixture-key")]);
   const { rows: [project] } = await db.query(
@@ -116,8 +116,8 @@ test("installed JavaScript SDK and official client conformance", { timeout: 180_
     if (path === "/v1/models") return models(request);
     if (path.startsWith("/v1/models/"))
       return retrieve(request, { params: Promise.resolve({ id: [decodeURIComponent(path.split("/").at(-1))] }) });
-    if (path === "/v1/infero/conversations") return create(request);
-    const match = path.match(/^\/v1\/infero\/conversations\/([^/]+)(?:\/(messages|turns))?$/);
+    if (path === "/v1/multi-llm/conversations") return create(request);
+    const match = path.match(/^\/v1\/multi-llm\/conversations\/([^/]+)(?:\/(messages|turns))?$/);
     assert.ok(match, path);
     const context = { params: Promise.resolve({ id: decodeURIComponent(match[1]) }) };
     if (match[2] === "messages") return list(request, context);
@@ -133,11 +133,11 @@ test("installed JavaScript SDK and official client conformance", { timeout: 180_
     return request.method === "DELETE" ? remove(request, context) : get(request, context);
   }
   const options = { apiKey, baseURL: "http://fixture.test/v1", fetch: gateway };
-  const infero = new Infero({ ...options, maxRetries: 2 });
+  const multiLlm = new MultiLLM({ ...options, maxRetries: 2 });
   const official = new OpenAI({ ...options, maxRetries: 0 });
 
   await t.test("both clients handle model IDs, chat, text SSE, and tool SSE", async () => {
-    for (const client of [infero, official]) {
+    for (const client of [multiLlm, official]) {
       const { data } = await client.models.list();
       assert.equal(data[0].id, model);
       assert.deepEqual(await client.models.retrieve(model), data[0]);
@@ -160,35 +160,35 @@ test("installed JavaScript SDK and official client conformance", { timeout: 180_
   });
 
   await t.test("creates, reads, pages and deletes conversations with replay-safe turn retry", async () => {
-    const conversation = await infero.conversations.create();
-    assert.deepEqual(await infero.conversations.get(conversation.id), conversation);
+    const conversation = await multiLlm.conversations.create();
+    assert.deepEqual(await multiLlm.conversations.get(conversation.id), conversation);
     const before = stub.requests.length;
     const posts = turnPosts;
     loseTurnResponse = true;
-    const first = await infero.conversations.turn(conversation.id,
+    const first = await multiLlm.conversations.turn(conversation.id,
       { message: messages[0], expected_revision: 0, tools: [tool] },
       { idempotencyKey: "turn-one", maxRetries: 1 });
     assert.equal(turnPosts, posts + 2);
     assert.equal(stub.requests.length, before + 1);
     assert.equal(first.revision, 1);
-    const second = await infero.conversations.turn(conversation.id,
+    const second = await multiLlm.conversations.turn(conversation.id,
       { expected_revision: 1, tool_results: [{ role: "tool", tool_call_id: toolCall.id, content: "Teal" }] },
       { idempotencyKey: "turn-two" });
     assert.equal(second.revision, 2);
     assert.deepEqual(second.completion.choices[0].message, assistant);
-    const page = await infero.conversations.listMessages(conversation.id, { limit: 2 });
+    const page = await multiLlm.conversations.listMessages(conversation.id, { limit: 2 });
     assert.deepEqual(page.messages.map(({ position }) => position), ["0", "1"]);
     assert.equal(page.has_more, true);
-    const next = await infero.conversations.listMessages(conversation.id, { after: page.next_cursor });
+    const next = await multiLlm.conversations.listMessages(conversation.id, { after: page.next_cursor });
     assert.deepEqual(next.messages.map(({ position }) => position), ["2", "3"]);
-    assert.equal(await infero.conversations.delete(conversation.id), undefined);
-    await assert.rejects(infero.conversations.get(conversation.id), (error) =>
+    assert.equal(await multiLlm.conversations.delete(conversation.id), undefined);
+    await assert.rejects(multiLlm.conversations.get(conversation.id), (error) =>
       error instanceof APIError && error.status === 404 && Boolean(error.requestId));
   });
 
   await t.test("safe-read retries honor Retry-After and inference retries default off", async () => {
     let attempts = 0;
-    const retrying = new Infero({ ...options, maxRetries: 2, fetch: async () => {
+    const retrying = new MultiLLM({ ...options, maxRetries: 2, fetch: async () => {
       attempts++;
       return new Response(JSON.stringify({ error: {
         message: "Try later", code: "project_rate_limit", type: "rate_limit_error", param: "model",
@@ -205,7 +205,7 @@ test("installed JavaScript SDK and official client conformance", { timeout: 180_
     await assert.rejects(retrying.models.list({ signal: abort.signal }), { code: "aborted" });
     assert.equal(attempts, 2);
     let reads = 0;
-    const transient = new Infero({ ...options, maxRetries: 1, fetch: async () => {
+    const transient = new MultiLLM({ ...options, maxRetries: 1, fetch: async () => {
       if (++reads === 1) return new Response(null, { status: 503, headers: { "Retry-After": "0" } });
       return Response.json({ object: "list", data: [] });
     } });
@@ -217,7 +217,7 @@ test("installed JavaScript SDK and official client conformance", { timeout: 180_
     const chunk = { object: "chat.completion.chunk", choices: [{ delta: { content: assistant.content } }] };
     const headers = { "content-type": "text/event-stream", "x-request-id": "stream-fixture" };
     let body;
-    const streamClient = new Infero({ ...options, fetch: async () => new Response(body, { headers }) });
+    const streamClient = new MultiLLM({ ...options, fetch: async () => new Response(body, { headers }) });
     function bytes(text) {
       const encoded = new TextEncoder().encode(text);
       return new ReadableStream({

@@ -1,7 +1,7 @@
 export function returnPath(value) {
   if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") ||
       /[\\\u0000-\u0020\u007f]/.test(value) || value.length > 1500) return "/";
-  const base = "https://infero.invalid";
+  const base = "https://multi-llm.invalid";
   const url = new URL(value, base);
   if (url.origin !== base || /^\/(?:\/|%2f|%5c)/i.test(url.pathname) || url.pathname === "/login" || url.pathname.startsWith("/auth/")) return "/";
   return url.pathname + url.search;

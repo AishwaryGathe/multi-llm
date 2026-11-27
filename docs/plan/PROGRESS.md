@@ -57,7 +57,7 @@ T-009 passed the full roadmap suite, production build, official JavaScript SDK m
 
 T-010 passed local package installation and consumer type-checking, official JavaScript client conformance, the full roadmap suite, and production build.
 
-T-011 passed isolated wheel installation, official and Infero Python client conformance, the full roadmap suite, production build, and HTTP smoke for encoded and unencoded model IDs.
+T-011 passed isolated wheel installation, official and Multi-LLM Python client conformance, the full roadmap suite, production build, and HTTP smoke for encoded and unencoded model IDs.
 
 T-012 passed all 54 roadmap tests and the production build. Model discovery exposes the versioned capability catalog for verified deployments.
 

@@ -154,7 +154,7 @@ export default function Conversation() {
       <div className="chatbar">
         <strong>
           <BrandMark size={26} />
-          Infero chat
+          Multi-LLM chat
         </strong>
         <div>
           <button

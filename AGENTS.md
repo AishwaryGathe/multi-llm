@@ -1,4 +1,4 @@
-# Infero
+# Multi-LLM
 
 The Next.js gateway lives in `console/`. The standalone Hugging Face Space entry point is `app.py`. Follow `console/AGENTS.md` for Console changes.
 

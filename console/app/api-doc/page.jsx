@@ -77,7 +77,7 @@ export default function Page() {
     <Dashboard
       section="Documentation"
       title="API documentation"
-      description="Connect your application to the Infero API."
+      description="Connect your application to the Multi-LLM API."
     >
       <Reference />
     </Dashboard>

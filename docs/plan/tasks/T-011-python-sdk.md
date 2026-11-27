@@ -7,7 +7,7 @@
 
 ## Goal
 
-Official Python SDK and Infero wheel pass protocol fixtures.
+Official Python SDK and Multi-LLM wheel pass protocol fixtures.
 
 ## Context to read first
 
@@ -17,7 +17,7 @@ Official Python SDK and Infero wheel pass protocol fixtures.
 
 ## Files
 
-- Create `sdk/python/pyproject.toml`, `sdk/python/src/infero/__init__.py`, `sdk/python/README.md`, `console/test/roadmap/python-sdk.test.js`.
+- Create `sdk/python/pyproject.toml`, `sdk/python/src/multi_llm/__init__.py`, `sdk/python/README.md`, `console/test/roadmap/python-sdk.test.js`.
 - Modify existing files only as needed for package verification.
 
 ## Implementation notes
@@ -26,7 +26,7 @@ Ship sync and async clients with typed inputs and errors and a stream context ma
 
 ## Acceptance criteria
 
-- [x] `npm --prefix console run test:roadmap -- python-sdk` exits 0 against the fixture harness. Official Python SDK and Infero wheel pass protocol fixtures. Closing a stream releases its connection.
+- [x] `npm --prefix console run test:roadmap -- python-sdk` exits 0 against the fixture harness. Official Python SDK and Multi-LLM wheel pass protocol fixtures. Closing a stream releases its connection.
 - [x] `npm --prefix console run build` exits 0.
 
 The fixture builds and installs the wheel in a clean virtual environment. Tests cover sync and asyncio APIs, official OpenAI Python 2.26.0 conformance, replay after a lost response, and actual upstream connection release on stream close or cancellation. Model retrieval accepts both qualified ID path forms. Registry publication awaits the package-name decision.

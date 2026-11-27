@@ -11,7 +11,7 @@ export function POST(request) {
   return streamCompletion(
     (signal, onDelta, onProgress) => runInference("chat", async () => {
       if (!await isAdmin(request.cookies.get(sessionCookie)?.value))
-        rejectCall(401, "Sign in to Infero to send a message.");
+        rejectCall(401, "Sign in to Multi-LLM to send a message.");
       const { turns, continuation = false, selection = { provider: "auto" } } =
         await readJson(request, 131072);
       if (

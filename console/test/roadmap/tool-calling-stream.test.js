@@ -96,7 +96,7 @@ test("streamed tools and durable tool turns", { timeout: 180_000 }, async (t) =>
   const { createKey } = await import("../../lib/api-keys.js");
   const { encryptProviderKey } = await import("../../lib/provider-credentials.js");
   const { POST: chat } = await importRoute("v1/chat/completions/route.js");
-  const { POST: turn } = await importRoute("v1/infero/conversations/[id]/turns/route.js");
+  const { POST: turn } = await importRoute("v1/multi-llm/conversations/[id]/turns/route.js");
   await db.query("INSERT INTO provider_credentials(provider,encrypted_key) VALUES ($1,$2)",
     ["groq", encryptProviderKey("groq", "fixture-key")]);
   const { rows: [project] } = await db.query(
@@ -116,7 +116,7 @@ test("streamed tools and durable tool turns", { timeout: 180_000 }, async (t) =>
     return chat(request("chat/completions", { messages, tools, stream: true, ...options }));
   }
   function submit(id, idempotencyKey, body) {
-    return turn(request("infero/conversations/" + id + "/turns", body, idempotencyKey),
+    return turn(request("multi-llm/conversations/" + id + "/turns", body, idempotencyKey),
       { params: Promise.resolve({ id }) });
   }
   async function events(response) {

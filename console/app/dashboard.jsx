@@ -24,7 +24,7 @@ export default function Dashboard({
       <aside>
         <Link href="/" className="brand">
           <BrandMark />
-          <span>Infero</span>
+          <span>Multi-LLM</span>
         </Link>
         <small>WORKSPACE</small>
         <nav>
@@ -74,7 +74,7 @@ export default function Dashboard({
       </aside>
       <main>
         <header>
-          Infero <ChevronRight size={13} />{" "}
+          Multi-LLM <ChevronRight size={13} />{" "}
           {parent && (
             <>
               <Link href="/products">Products</Link>

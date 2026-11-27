@@ -62,11 +62,11 @@ test("capability routing respects project order, cooldowns and explicit deployme
   const headers = { Authorization: "Bearer " + key, "Content-Type": "application/json" };
   const list = await GET(new Request("http://localhost/v1/models", { headers }));
   const { data } = await list.json();
-  assert.equal(data[0].infero.capabilities, null);
-  assert.equal(data[1].infero.capability_catalog_version, 3);
-  assert.ok(data[1].infero.capabilities.features.includes("streamed_function_tools"));
-  assert.ok(data[1].infero.capabilities.verified_at);
-  assert.ok(data[1].infero.capabilities.sources.length);
+  assert.equal(data[0].multi_llm.capabilities, null);
+  assert.equal(data[1].multi_llm.capability_catalog_version, 3);
+  assert.ok(data[1].multi_llm.capabilities.features.includes("streamed_function_tools"));
+  assert.ok(data[1].multi_llm.capabilities.verified_at);
+  assert.ok(data[1].multi_llm.capabilities.sources.length);
 
   const complete = (model) => POST(new Request("http://localhost/v1/chat/completions", {
     method: "POST", headers, body: JSON.stringify({ model, messages: history, max_completion_tokens: 2048 }),

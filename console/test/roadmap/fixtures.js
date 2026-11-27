@@ -13,7 +13,7 @@ function docker(...args) {
 
 export async function disposableDatabase(t, { through = Infinity } = {}) {
   const password = randomBytes(24).toString("hex");
-  const name = "infero-roadmap-" + randomBytes(8).toString("hex");
+  const name = "multi-llm-roadmap-" + randomBytes(8).toString("hex");
   const connections = [];
   t.after(async () => {
     try {

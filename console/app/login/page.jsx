@@ -28,9 +28,9 @@ export default async function Login({ searchParams }) {
     <main className="login-page">
       <section className="login-shell" aria-labelledby="sign-in-title">
         <div className="login-main">
-          <div className="login-brand"><BrandMark size={36} /><strong>Infero</strong></div>
+          <div className="login-brand"><BrandMark size={36} /><strong>Multi-LLM</strong></div>
           <h1 id="sign-in-title">Sign in</h1>
-          <p>Use your admin credentials to open the Infero workspace.</p>
+          <p>Use your admin credentials to open the Multi-LLM workspace.</p>
           {error && <div className="login-notice" id="login-notice" role="alert">{error}</div>}
           {!error && params.signed_out === "1" && (
             <div className="login-notice" role="status">You’ve signed out.</div>

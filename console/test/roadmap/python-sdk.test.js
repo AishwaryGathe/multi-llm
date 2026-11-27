@@ -16,7 +16,7 @@ const run = promisify(execFile);
 const source = fileURLToPath(new URL("../../../sdk/python/", import.meta.url));
 
 async function installWheel(t) {
-  const folder = await mkdtemp(join(tmpdir(), "infero-python-sdk-"));
+  const folder = await mkdtemp(join(tmpdir(), "multi-llm-python-sdk-"));
   t.after(() => rm(folder, { recursive: true, force: true }));
   const build = join(folder, "build");
   const wheels = join(folder, "wheel");
@@ -129,10 +129,10 @@ test("installed Python wheel and official client conformance", { timeout: 240_00
   const { POST: chat } = await importRoute("v1/chat/completions/route.js");
   const { GET: models } = await importRoute("v1/models/route.js");
   const { GET: retrieve } = await importRoute("v1/models/[...id]/route.js");
-  const { POST: create } = await importRoute("v1/infero/conversations/route.js");
-  const { GET: get, DELETE: remove } = await importRoute("v1/infero/conversations/[id]/route.js");
-  const { GET: list } = await importRoute("v1/infero/conversations/[id]/messages/route.js");
-  const { POST: turn } = await importRoute("v1/infero/conversations/[id]/turns/route.js");
+  const { POST: create } = await importRoute("v1/multi-llm/conversations/route.js");
+  const { GET: get, DELETE: remove } = await importRoute("v1/multi-llm/conversations/[id]/route.js");
+  const { GET: list } = await importRoute("v1/multi-llm/conversations/[id]/messages/route.js");
+  const { POST: turn } = await importRoute("v1/multi-llm/conversations/[id]/turns/route.js");
   await db.query("INSERT INTO provider_credentials(provider,encrypted_key) VALUES ('groq',$1)",
     [encryptProviderKey("groq", "fixture-key")]);
   const { rows: [project] } = await db.query(
@@ -149,8 +149,8 @@ test("installed Python wheel and official client conformance", { timeout: 240_00
       const id = path.slice("/v1/models/".length).split("/").map(decodeURIComponent);
       return retrieve(request, { params: Promise.resolve({ id }) });
     }
-    if (path === "/v1/infero/conversations") return create(request);
-    const match = path.match(/^\/v1\/infero\/conversations\/([^/]+)(?:\/(messages|turns))?$/);
+    if (path === "/v1/multi-llm/conversations") return create(request);
+    const match = path.match(/^\/v1\/multi-llm\/conversations\/([^/]+)(?:\/(messages|turns))?$/);
     assert.ok(match, path);
     const context = { params: Promise.resolve({ id: match[1] }) };
     if (match[2] === "messages") return list(request, context);

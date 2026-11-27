@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { builtInPrincipalId, defaultWorkspaceId, workspaceRole } from "./workspaces.js";
 import { pool } from "./db.js";
 
-export const sessionCookie = "infero_session";
+export const sessionCookie = "multi_llm_session";
 export const sessionSeconds = 12 * 60 * 60;
 
 const hash = (value) => createHash("sha256").update(value).digest();
@@ -17,7 +17,7 @@ export function validAdminCredentials(username, password) {
 function digestToken(token) {
   const password = process.env.ADMIN_PASSWORD;
   if (!password || !tokenPattern.test(token ?? "")) return null;
-  return createHmac("sha256", password).update("infero-session:" + token).digest("hex");
+  return createHmac("sha256", password).update("multi-llm-session:" + token).digest("hex");
 }
 
 export async function isAdmin(token, workspaceId = defaultWorkspaceId) {

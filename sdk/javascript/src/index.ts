@@ -14,10 +14,10 @@ function segment(id: string) {
   return encodeURIComponent(id);
 }
 
-const conversationsPath = "/infero/conversations";
+const conversationsPath = "/multi-llm/conversations";
 const conversationPath = (id: string) => conversationsPath + "/" + segment(id);
 
-export class Infero {
+export class MultiLLM {
   readonly #transport: Transport;
 
   constructor(options: ClientOptions) {
@@ -87,4 +87,4 @@ export class Infero {
   }
 }
 
-export default Infero;
+export default MultiLLM;

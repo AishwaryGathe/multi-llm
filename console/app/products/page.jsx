@@ -8,7 +8,7 @@ export default function Page() {
     <Dashboard
       section="Products"
       title="Products"
-      description="Manage the projects connected to your Infero API."
+      description="Manage the projects connected to your Multi-LLM API."
       action={<CreateProject />}
     >
       <Products />

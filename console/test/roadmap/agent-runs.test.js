@@ -43,7 +43,7 @@ test("local agent worker finishes two tools and safely recovers leases", { timeo
   const { saveProviderCredential } = await import("../../lib/provider-credentials.js");
   const { defaultWorkspaceId } = await import("../../lib/workspaces.js");
   const { claimAgentRun, workAgentRun } = await import("../../lib/agent-runs.js");
-  const { POST } = await importRoute("v1/infero/runs/route.js");
+  const { POST } = await importRoute("v1/multi-llm/runs/route.js");
   await saveProviderCredential(db, defaultWorkspaceId, "groq", { key: "provider-fixture" });
   const { rows: [project] } = await db.query(
     "INSERT INTO projects(name,routing_models,requests_per_minute) VALUES ('agent fixture',$1,30) RETURNING id",
@@ -52,7 +52,7 @@ test("local agent worker finishes two tools and safely recovers leases", { timeo
   const token = await createKey(db, project.id, 1);
   const input = { prompt: "Use the two tools.", tools: ["uppercase", "count_characters"] };
   function submit(key, overrides = {}, secret = token) {
-    return POST(new Request("http://localhost/v1/infero/runs", {
+    return POST(new Request("http://localhost/v1/multi-llm/runs", {
       method: "POST",
       headers: { Authorization: "Bearer " + secret, "Content-Type": "application/json", "Idempotency-Key": key },
       body: JSON.stringify({ ...input, ...overrides }),

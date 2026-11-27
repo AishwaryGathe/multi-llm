@@ -59,7 +59,7 @@ test("rejects split leakage, reused case IDs and incomplete observations", () =>
 test("stores immutable suites and repeatable score runs on an upgraded database", { timeout: 180_000 }, async (t) => {
   const { db, url } = await disposableDatabase(t, { through: 16 });
   await db.query(await readFile(new URL("../../db/17-quality-evals.sql", import.meta.url), "utf8"));
-  const dir = await mkdtemp(join(tmpdir(), "infero-quality-"));
+  const dir = await mkdtemp(join(tmpdir(), "multi-llm-quality-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const expected = JSON.parse(cli(fixtureFile, { url }));
   assert.deepEqual(JSON.parse(cli(fixtureFile, { url })), expected);

@@ -34,10 +34,10 @@ test("agent run lifecycle is scoped, resumable and cancellation is fenced", { ti
   const { saveProviderCredential } = await import("../../lib/provider-credentials.js");
   const { defaultWorkspaceId } = await import("../../lib/workspaces.js");
   const { workAgentRun } = await import("../../lib/agent-runs.js");
-  const { POST: create } = await importRoute("v1/infero/runs/route.js");
-  const { GET: get } = await importRoute("v1/infero/runs/[id]/route.js");
-  const { GET: events } = await importRoute("v1/infero/runs/[id]/events/route.js");
-  const { POST: cancel } = await importRoute("v1/infero/runs/[id]/cancel/route.js");
+  const { POST: create } = await importRoute("v1/multi-llm/runs/route.js");
+  const { GET: get } = await importRoute("v1/multi-llm/runs/[id]/route.js");
+  const { GET: events } = await importRoute("v1/multi-llm/runs/[id]/events/route.js");
+  const { POST: cancel } = await importRoute("v1/multi-llm/runs/[id]/cancel/route.js");
   await saveProviderCredential(db, defaultWorkspaceId, "groq", { key: "fixture" });
 
   const otherWorkspace = randomUUID();
@@ -52,7 +52,7 @@ test("agent run lifecycle is scoped, resumable and cancellation is fenced", { ti
   const key = await keyFor(defaultWorkspaceId);
   const otherProjectKey = await keyFor(defaultWorkspaceId);
   const foreignKey = await keyFor(otherWorkspace);
-  const base = "http://localhost/v1/infero/runs";
+  const base = "http://localhost/v1/multi-llm/runs";
   async function submit(idempotencyKey) {
     const response = await create(new Request(base, {
       method: "POST", headers: {

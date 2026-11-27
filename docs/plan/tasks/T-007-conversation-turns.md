@@ -17,7 +17,7 @@ Concurrent writes yield one commit.
 
 ## Files
 
-- Create `console/app/v1/infero/conversations/[id]/turns/route.js`, `console/test/roadmap/conversation-turns.test.js`.
+- Create `console/app/v1/multi-llm/conversations/[id]/turns/route.js`, `console/test/roadmap/conversation-turns.test.js`.
 - Modify `console/lib/conversations.js`.
 
 ## Implementation notes

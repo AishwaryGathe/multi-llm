@@ -29,7 +29,7 @@ Validate schema inputs, request native constraints and verify output. Start with
 - [x] `npm --prefix console run test:roadmap -- structured-json` exits 0 against the fixture harness. Invalid schema and incapable model fail before dispatch. Invalid provider output never returns successful strict JSON.
 - [x] `npm --prefix console run build` exits 0.
 
-Live adapter smoke verified JSON object mode, best-effort schemas, and strict schemas on both Groq GPT-OSS deployments. Infero validates complete output locally and returns explicit errors for invalid JSON, refusal, and truncation. Streaming JSON and tool combinations are outside this slice.
+Live adapter smoke verified JSON object mode, best-effort schemas, and strict schemas on both Groq GPT-OSS deployments. Multi-LLM validates complete output locally and returns explicit errors for invalid JSON, refusal, and truncation. Streaming JSON and tool combinations are outside this slice.
 
 ## Out of scope
 

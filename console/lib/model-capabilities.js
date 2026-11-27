@@ -12,7 +12,7 @@ const groqGptOss = Object.freeze({
     "https://console.groq.com/docs/models",
     "https://console.groq.com/docs/tool-use/overview",
     "https://console.groq.com/docs/structured-outputs",
-    "Infero conformance T-002, T-008, T-009, T-016",
+    "Multi-LLM conformance T-002, T-008, T-009, T-016",
   ]),
 });
 
@@ -25,7 +25,7 @@ const geminiFlashLite = Object.freeze({
   sources: Object.freeze([
     "https://ai.google.dev/gemini-api/docs/openai",
     "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite",
-    "Infero conformance T-022",
+    "Multi-LLM conformance T-022",
   ]),
 });
 

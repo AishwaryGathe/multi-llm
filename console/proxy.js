@@ -23,5 +23,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|v1/chat/completions$|v1/models(?:/.*)?$|v1/infero/runs(?:/[^/]+(?:/(?:events|cancel))?)?$|v1/infero/conversations(?:/[^/]+(?:/(?:messages|turns))?)?$).*)"],
+  matcher: ["/((?!_next/static|_next/image|v1/chat/completions$|v1/models(?:/.*)?$|v1/multi-llm/runs(?:/[^/]+(?:/(?:events|cancel))?)?$|v1/multi-llm/conversations(?:/[^/]+(?:/(?:messages|turns))?)?$).*)"],
 };

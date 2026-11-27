@@ -17,7 +17,7 @@ Fixture run finishes through two tools.
 
 ## Files
 
-- Create `console/db/21-agent-runs.sql`, `console/lib/agent-runs.js`, `console/app/v1/infero/runs/route.js`, `console/test/roadmap/agent-runs.test.js`.
+- Create `console/db/21-agent-runs.sql`, `console/lib/agent-runs.js`, `console/app/v1/multi-llm/runs/route.js`, `console/test/roadmap/agent-runs.test.js`.
 - Modify `console/compose.yaml`.
 
 ## Implementation notes

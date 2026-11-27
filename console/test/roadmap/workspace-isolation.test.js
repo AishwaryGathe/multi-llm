@@ -27,7 +27,7 @@ test("workspace memberships, provider credentials, models and product inference 
   const { createKey, replaceKey, authenticateKey } = await import("../../lib/api-keys.js");
   const { createConversation } = await import("../../lib/conversations.js");
   const oldToken = randomBytes(32).toString("base64url");
-  const oldDigest = createHmac("sha256", process.env.ADMIN_PASSWORD).update("infero-session:" + oldToken).digest("hex");
+  const oldDigest = createHmac("sha256", process.env.ADMIN_PASSWORD).update("multi-llm-session:" + oldToken).digest("hex");
   await db.query("INSERT INTO console_sessions(digest,expires_at) VALUES ($1,now()+interval '1 hour')", [oldDigest]);
   await applyMigrations(db, { after: 19 });
 
@@ -57,7 +57,7 @@ test("workspace memberships, provider credentials, models and product inference 
   const { POST: chat } = await importRoute("v1/chat/completions/route.js");
   const { GET: list } = await importRoute("v1/models/route.js");
   const { GET: retrieve } = await importRoute("v1/models/[...id]/route.js");
-  const { GET: conversation, DELETE: removeConversation } = await importRoute("v1/infero/conversations/[id]/route.js");
+  const { GET: conversation, DELETE: removeConversation } = await importRoute("v1/multi-llm/conversations/[id]/route.js");
   const { POST: credentials } = await importRoute("providers/credentials/route.js");
 
   async function createProduct(workspaceId, model) {
@@ -151,9 +151,9 @@ test("workspace memberships, provider credentials, models and product inference 
     assert.equal(foreign.status, 404);
     const stored = await createConversation(db, remote.id);
     const context = { params: Promise.resolve({ id: stored.id }) };
-    assert.equal((await conversation(request("v1/infero/conversations/" + stored.id, current.key), context)).status, 404);
-    assert.equal((await removeConversation(request("v1/infero/conversations/" + stored.id, current.key, "DELETE"), context)).status, 404);
-    assert.equal((await conversation(request("v1/infero/conversations/" + stored.id, remote.key), context)).status, 200);
+    assert.equal((await conversation(request("v1/multi-llm/conversations/" + stored.id, current.key), context)).status, 404);
+    assert.equal((await removeConversation(request("v1/multi-llm/conversations/" + stored.id, current.key, "DELETE"), context)).status, 404);
+    assert.equal((await conversation(request("v1/multi-llm/conversations/" + stored.id, remote.key), context)).status, 200);
   });
 
   await t.test("inference uses workspace credential and audit ownership", async () => {

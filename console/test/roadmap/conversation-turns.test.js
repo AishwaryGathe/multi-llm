@@ -40,7 +40,7 @@ test("nonstreaming conversation turns", { timeout: 180_000 }, async (t) => {
   closeWithDatabase(pool);
   const { createKey } = await import("../../lib/api-keys.js");
   const { encryptProviderKey } = await import("../../lib/provider-credentials.js");
-  const { POST } = await importRoute("v1/infero/conversations/[id]/turns/route.js");
+  const { POST } = await importRoute("v1/multi-llm/conversations/[id]/turns/route.js");
   await db.query("INSERT INTO provider_credentials(provider, encrypted_key) VALUES ($1,$2)",
     ["groq", encryptProviderKey("groq", "fixture-key")]);
 
@@ -55,7 +55,7 @@ test("nonstreaming conversation turns", { timeout: 180_000 }, async (t) => {
   function submit(conversation, key, revision, message, options = {}, auth = conversation.key) {
     const headers = { "Content-Type": "application/json", Authorization: "Bearer " + auth };
     if (key !== null) headers["Idempotency-Key"] = key;
-    return POST(new Request("http://localhost/v1/infero/conversations/" + conversation.id + "/turns", {
+    return POST(new Request("http://localhost/v1/multi-llm/conversations/" + conversation.id + "/turns", {
       method: "POST", headers, body: JSON.stringify({ expected_revision: revision, message, ...options }),
     }), { params: Promise.resolve({ id: conversation.id }) });
   }

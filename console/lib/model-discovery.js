@@ -12,7 +12,7 @@ function publicModels(policy) {
     const id = routingModelId(deployment);
     models.set(id, {
       id, object: "model", created: 0, owned_by: deployment.provider,
-      infero: { capability_catalog_version: capabilityCatalogVersion, capabilities: deploymentCapabilities(deployment) },
+      multi_llm: { capability_catalog_version: capabilityCatalogVersion, capabilities: deploymentCapabilities(deployment) },
     });
   }
   return models;

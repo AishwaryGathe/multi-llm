@@ -177,7 +177,7 @@ export async function invokeMcpTool(tool, encodedArguments, signal, options = {}
   }
 
   const init = await rpc("initialize", { protocolVersion, capabilities: {},
-    clientInfo: { name: "Infero", version: "1" } });
+    clientInfo: { name: "Multi-LLM", version: "1" } });
   if (init.protocolVersion !== protocolVersion || !object(init.capabilities?.tools))
     throw new Error("MCP server lacks the required protocol or tool capability");
   await rpc("notifications/initialized", undefined, { notification: true });
