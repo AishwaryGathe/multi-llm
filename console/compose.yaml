@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: gemma
+      POSTGRES_USER: gemma
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - gemma_data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/02-audit.sql:/docker-entrypoint-initdb.d/02-audit.sql:ro
+      - ./db/03-providers.sql:/docker-entrypoint-initdb.d/03-providers.sql:ro
+      - ./db/04-model-pool.sql:/docker-entrypoint-initdb.d/04-model-pool.sql:ro
+      - ./db/05-inception.sql:/docker-entrypoint-initdb.d/05-inception.sql:ro
+      - ./db/06-project-limits.sql:/docker-entrypoint-initdb.d/06-project-limits.sql:ro
+      - ./db/07-project-routing.sql:/docker-entrypoint-initdb.d/07-project-routing.sql:ro
+      - ./db/08-operations.sql:/docker-entrypoint-initdb.d/08-operations.sql:ro
+      - ./db/09-chat-timing.sql:/docker-entrypoint-initdb.d/09-chat-timing.sql:ro
+      - ./db/10-model-performance.sql:/docker-entrypoint-initdb.d/10-model-performance.sql:ro
+      - ./db/11-project-performance.sql:/docker-entrypoint-initdb.d/11-project-performance.sql:ro
+      - ./db/12-provider-credentials.sql:/docker-entrypoint-initdb.d/12-provider-credentials.sql:ro
+      - ./db/13-hosted-providers.sql:/docker-entrypoint-initdb.d/13-hosted-providers.sql:ro
+      - ./db/14-console-auth.sql:/docker-entrypoint-initdb.d/14-console-auth.sql:ro
+      - ./db/15-conversations.sql:/docker-entrypoint-initdb.d/15-conversations.sql:ro
+      - ./db/16-provider-quota.sql:/docker-entrypoint-initdb.d/16-provider-quota.sql:ro
+      - ./db/17-quality-evals.sql:/docker-entrypoint-initdb.d/17-quality-evals.sql:ro
+      - ./db/18-project-quality.sql:/docker-entrypoint-initdb.d/18-project-quality.sql:ro
+      - ./db/19-workspaces.sql:/docker-entrypoint-initdb.d/19-workspaces.sql:ro
+      - ./db/20-workspace-isolation.sql:/docker-entrypoint-initdb.d/20-workspace-isolation.sql:ro
+      - ./db/21-agent-runs.sql:/docker-entrypoint-initdb.d/21-agent-runs.sql:ro
+      - ./db/22-semantic-cache.sql:/docker-entrypoint-initdb.d/22-semantic-cache.sql:ro
+      - ./db/23-mcp-connections.sql:/docker-entrypoint-initdb.d/23-mcp-connections.sql:ro
+      - ./db/24-inference-jobs.sql:/docker-entrypoint-initdb.d/24-inference-jobs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gemma -d gemma"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  gemma_data:

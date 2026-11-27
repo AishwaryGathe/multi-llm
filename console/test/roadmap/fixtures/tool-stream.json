@@ -1,0 +1,6 @@
+[
+  [{ "index": 0, "id": "call_color", "type": "function", "function": { "name": "lookup", "arguments": "{\"key\":" } }],
+  [{ "index": 1, "id": "call_size", "type": "function", "function": { "name": "lookup", "arguments": "{\"key\":" } }],
+  [{ "index": 0, "function": { "arguments": "\"color\"}" } }],
+  [{ "index": 1, "function": { "arguments": "\"size\"}" } }]
+]

@@ -1,0 +1,45 @@
+{
+  "suite": {
+    "version": "quality-fixture-v1",
+    "cases": [
+      {"id": "json-train", "split": "train", "task_class": "structured_correctness", "request": {"messages": [{"role": "user", "content": "Give a JSON object with count 2 and valid true."}]}, "expected": {"json": {"count": 2, "valid": true}}},
+      {"id": "json-hold", "split": "holdout", "task_class": "structured_correctness", "request": {"messages": [{"role": "user", "content": "Return a JSON object with city Pune."}]}, "expected": {"json": {"city": "Pune"}}},
+      {"id": "instruction-train", "split": "train", "task_class": "instruction_following", "request": {"messages": [{"role": "user", "content": "Reply with exactly READY."}]}, "expected": {"exact": "READY"}},
+      {"id": "instruction-hold-a", "split": "holdout", "task_class": "instruction_following", "request": {"messages": [{"role": "user", "content": "Include Monday and avoid the word Saturday."}]}, "expected": {"includes": ["Monday"], "excludes": ["Saturday"]}},
+      {"id": "instruction-hold-b", "split": "holdout", "task_class": "instruction_following", "request": {"messages": [{"role": "user", "content": "Reply with exactly DONE."}]}, "expected": {"exact": "DONE"}},
+      {"id": "tool-train", "split": "train", "task_class": "tool_selection", "request": {"messages": [{"role": "user", "content": "Call lookup for Pune."}], "tools": [{"type": "function", "function": {"name": "lookup", "parameters": {"type": "object", "properties": {"city": {"type": "string"}}}}}]}, "expected": {"name": "lookup", "arguments": {"city": "Pune"}}},
+      {"id": "tool-hold", "split": "holdout", "task_class": "tool_selection", "request": {"messages": [{"role": "user", "content": "Call lookup for Delhi."}], "tools": [{"type": "function", "function": {"name": "lookup", "parameters": {"type": "object", "properties": {"city": {"type": "string"}}}}}]}, "expected": {"name": "lookup", "arguments": {"city": "Delhi"}}}
+    ]
+  },
+  "evaluation": {
+    "evaluated_at": "2025-01-01T00:00:00Z",
+    "deployments": [
+      {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "observations": [
+          {"case_id": "json-train", "completed": true, "latency_ms": 30, "response": {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "{\"valid\":true,\"count\":2}"}}]}},
+          {"case_id": "json-hold", "completed": true, "latency_ms": 40, "response": {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "{\"city\":\"Wrong\"}"}}]}},
+          {"case_id": "instruction-train", "completed": true, "latency_ms": 20, "response": {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "READY"}}]}},
+          {"case_id": "instruction-hold-a", "completed": true, "latency_ms": 40, "response": {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "Monday only"}}]}},
+          {"case_id": "instruction-hold-b", "completed": true, "latency_ms": 60, "response": {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "DONE"}}]}},
+          {"case_id": "tool-train", "completed": true, "latency_ms": 50, "response": {"choices": [{"finish_reason": "tool_calls", "message": {"role": "assistant", "content": null, "tool_calls": [{"id": "call_fixture", "type": "function", "function": {"name": "lookup", "arguments": "{\"city\": \"Pune\"}"}}]}}]}},
+          {"case_id": "tool-hold", "completed": false, "latency_ms": null, "response": null}
+        ]
+      },
+      {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "observations": [
+          {"case_id": "json-train", "completed": true, "latency_ms": 35, "response": {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "{\"count\":2,\"valid\":true}"}}]}},
+          {"case_id": "json-hold", "completed": true, "latency_ms": 45, "response": {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "{\"city\":\"Pune\"}"}}]}},
+          {"case_id": "instruction-train", "completed": true, "latency_ms": 35, "response": {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "READY"}}]}},
+          {"case_id": "instruction-hold-a", "completed": true, "latency_ms": 45, "response": {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "Monday and Saturday"}}]}},
+          {"case_id": "instruction-hold-b", "completed": true, "latency_ms": 65, "response": {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "DONE"}}]}},
+          {"case_id": "tool-train", "completed": true, "latency_ms": 55, "response": {"choices": [{"finish_reason": "tool_calls", "message": {"role": "assistant", "content": null, "tool_calls": [{"id": "call_fixture", "type": "function", "function": {"name": "lookup", "arguments": "{\"city\": \"Pune\"}"}}]}}]}},
+          {"case_id": "tool-hold", "completed": true, "latency_ms": 100, "response": {"choices": [{"finish_reason": "tool_calls", "message": {"role": "assistant", "content": null, "tool_calls": [{"id": "call_fixture", "type": "function", "function": {"name": "lookup", "arguments": "{\"city\": \"Delhi\"}"}}]}}]}}
+        ]
+      }
+    ]
+  }
+}

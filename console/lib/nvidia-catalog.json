@@ -1,0 +1,192 @@
+[
+  {
+    "id": "fastino/gliner2-pii",
+    "name": "gliner2-pii",
+    "eligible": false
+  },
+  {
+    "id": "google/gemma-4-31b-it",
+    "name": "gemma-4-31b-it",
+    "eligible": true
+  },
+  {
+    "id": "google/google-paligemma",
+    "name": "paligemma",
+    "eligible": false
+  },
+  {
+    "id": "ipd/rfd4-proteina",
+    "name": "rfd4-proteina",
+    "eligible": false
+  },
+  {
+    "id": "meta/muse-glimmer-30b",
+    "name": "muse-glimmer-30b",
+    "eligible": true
+  },
+  {
+    "id": "minimaxai/minimax-m3.1-flash",
+    "name": "minimax-m3.1-flash",
+    "eligible": true
+  },
+  {
+    "id": "mistralai/mistral-large-4-1t-a52b",
+    "name": "Mistral Large 4",
+    "eligible": true
+  },
+  {
+    "id": "moonshotai/kimi-k3.1-pro",
+    "name": "kimi-k3.1-pro",
+    "eligible": true
+  },
+  {
+    "id": "nvidia/active-speaker-detection",
+    "name": "Active Speaker Detection",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/bevformer",
+    "name": "bevformer",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/bnr",
+    "name": "Background Noise Removal",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/body-pose",
+    "name": "3D Body Pose",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/cosmos3-nano",
+    "name": "cosmos3-nano",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/cosmos3-nano-reasoner",
+    "name": "cosmos3-nano-reasoner",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/ising-calibration-1-35b-a3b",
+    "name": "ising-calibration-1-35b-a3b",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/ising-calibration-1.5-31b",
+    "name": "ising-calibration-1.5-31b",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/kumo-relational",
+    "name": "Kumo Relational",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/kumo-tabular",
+    "name": "Kumo Tabular",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
+    "name": "llama-3.1-nemotron-safety-guard-8b-v3",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/magpie-tts-zeroshot",
+    "name": "magpie-tts-zeroshot",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/nemotron-3_5-rerank-8b",
+    "name": "nemotron-3.5-rerank-8b",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "name": "nemotron-3-nano-omni-30b-a3b-reasoning",
+    "eligible": true
+  },
+  {
+    "id": "nvidia/nemotron-3-ultra-550b-a55b",
+    "name": "nemotron-3-ultra-550b-a55b",
+    "eligible": true
+  },
+  {
+    "id": "nvidia/nemotron-3.5-bolt-e4b",
+    "name": "Nemotron 3.5 Bolt E4B",
+    "eligible": true
+  },
+  {
+    "id": "nvidia/nemotron-3.5-content-safety",
+    "name": "nemotron-3.5-content-safety",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/nemotron-3.5-embed-1b",
+    "name": "nemotron-3.5-embed-1b",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/nemotron-3.5-embed-8b",
+    "name": "nemotron-3.5-embed-8b",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "name": "nemotron-3.5-lightning-30b-a3b",
+    "eligible": true
+  },
+  {
+    "id": "nvidia/nemotron-3.5-parse",
+    "name": "nemotron-3.5-parse",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "name": "nemotron-3.5-super-vl-120b-a12b",
+    "eligible": true
+  },
+  {
+    "id": "nvidia/riva-translate-4b-instruct-v2",
+    "name": "riva-translate-4b-instruct-v2",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/sparsedrive",
+    "name": "sparsedrive",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/streampetr",
+    "name": "streampetr",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/studiovoice",
+    "name": "Studio Voice",
+    "eligible": false
+  },
+  {
+    "id": "nvidia/synthetic-video-detector",
+    "name": "synthetic-video-detector",
+    "eligible": false
+  },
+  {
+    "id": "poolside/laguna-xs-2.1",
+    "name": "laguna-xs-2.1",
+    "eligible": true
+  },
+  {
+    "id": "stepfun-ai/step-5-preview",
+    "name": "Step 5 Preview",
+    "eligible": true
+  },
+  {
+    "id": "z-ai/glm-5.3-flash",
+    "name": "glm-5-3-flash",
+    "eligible": true
+  }
+]
